@@ -75,6 +75,29 @@ describe('combat engine', () => {
     expect(combat.phase).toBe('player');
   });
 
+  it('applies Vulnerable with Sunder', () => {
+    const { run, combat, enemy } = setup();
+    combat.hand = [makeCard('sunder', false, 'sunder-test')];
+    playCard(combat, run.hero, 'sunder-test', enemy.uid, () => 0.5);
+    expect(enemy.hp).toBe(21);
+    expect(enemy.statuses.vulnerable).toBe(2);
+  });
+
+  it('enrages the boss below half health', () => {
+    const run = createRun();
+    const bossNode: MapNode = { ...node, enemies: ['boss'] };
+    const combat = createCombat(run, bossNode, () => 0.5);
+    const boss = combat.enemies[0];
+    boss.hp = 66;
+    combat.hand = [makeCard('strike', false, 'strike-boss')];
+    combat.drawPile = [];
+    combat.discardPile = [];
+    combat.energy = 3;
+    playCard(combat, run.hero, 'strike-boss', boss.uid, () => 0.5);
+    expect(boss.enraged).toBe(true);
+    expect(boss.statuses.strength).toBe(3);
+  });
+
   it('reshuffles the discard pile when drawing', () => {
     const { combat } = setup();
     combat.hand = [];

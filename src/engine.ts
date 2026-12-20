@@ -70,6 +70,7 @@ export function createCombat(run: RunState, node: MapNode, rng: () => number = M
       block: 0,
       intent: def.pattern[0],
       patternIndex: 0,
+      enraged: false,
       statuses: { strength: 0, vulnerable: 0, weak: 0 }
     };
   });
@@ -124,6 +125,12 @@ function damageEnemy(combat: CombatState, hero: HeroState, enemy: EnemyState, ba
   enemy.hp = Math.max(0, enemy.hp - amount);
   events.push({ type: 'damage', target: enemy.uid, amount, blocked, raw });
   addLog(combat, `${ENEMIES[enemy.defId].name} takes ${amount} damage${blocked > 0 ? ` (${blocked} blocked)` : ''}.`);
+  if (enemy.defId === 'boss' && !enemy.enraged && enemy.hp > 0 && enemy.hp <= enemy.maxHp / 2) {
+    enemy.enraged = true;
+    enemy.statuses.strength += 3;
+    events.push({ type: 'status', target: enemy.uid, label: 'ENRAGED' });
+    addLog(combat, 'The Dungeon Heart enrages!');
+  }
 }
 
 function damagePlayer(combat: CombatState, hero: HeroState, enemy: EnemyState, base: number, events: CombatEvent[]): void {

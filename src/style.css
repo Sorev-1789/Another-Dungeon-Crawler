@@ -784,6 +784,13 @@ h3 {
   color: #d8d3c8;
 }
 
+.keyboard-hint {
+  padding-top: 6px;
+  color: #666f82;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
 .hand {
   display: flex;
   align-items: flex-end;

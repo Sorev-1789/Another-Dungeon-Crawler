@@ -480,7 +480,7 @@ export class DungeonRenderer {
         this.drawKnight(time);
         break;
       case 'boss':
-        this.drawBoss(time);
+        this.drawBoss(time, enemy.enraged);
         break;
     }
     ctx.restore();
@@ -637,11 +637,11 @@ export class DungeonRenderer {
     ctx.stroke();
   }
 
-  private drawBoss(time: number): void {
+  private drawBoss(time: number, enraged: boolean): void {
     const { ctx } = this;
-    const pulse = 1 + Math.sin(time * 0.004) * 0.05;
+    const pulse = 1 + Math.sin(time * (enraged ? 0.009 : 0.004)) * (enraged ? 0.09 : 0.05);
     const glow = ctx.createRadialGradient(0, -72, 5, 0, -72, 90 * pulse);
-    glow.addColorStop(0, 'rgba(255, 100, 90, 0.5)');
+    glow.addColorStop(0, enraged ? 'rgba(255, 70, 70, 0.78)' : 'rgba(255, 100, 90, 0.5)');
     glow.addColorStop(1, 'rgba(160, 30, 50, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(-110, -180, 220, 220);
@@ -664,7 +664,7 @@ export class DungeonRenderer {
     ctx.moveTo(34, -124);
     ctx.quadraticCurveTo(70, -170, 46, -190);
     ctx.stroke();
-    ctx.fillStyle = '#ffb08a';
+    ctx.fillStyle = enraged ? '#ff8a6a' : '#ffb08a';
     ctx.beginPath();
     ctx.arc(0, -76, 20 * pulse, 0, Math.PI * 2);
     ctx.fill();

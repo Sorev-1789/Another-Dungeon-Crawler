@@ -63,6 +63,7 @@ export interface EnemyState {
   block: number;
   intent: IntentTemplate;
   patternIndex: number;
+  enraged: boolean;
   statuses: Statuses;
 }
 

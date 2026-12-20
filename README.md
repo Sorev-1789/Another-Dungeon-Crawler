@@ -23,7 +23,9 @@ npm run build
 - Six dungeon floors with combat, elite, camp, treasure and boss encounters
 - Turn-based card combat with Energy, Block, Strength, Weak and Vulnerable
 - Enemy intents, multi-hit attacks, statuses and distinct enemy patterns
-- Card rewards, upgrades, removal, gold and six relics
+- A boss that enrages below half health
+- Nineteen card types with rewards, upgrades, removal, gold and six relics
+- Keyboard shortcuts for cards, ending turns and opening the deck
 - Procedural Canvas dungeon, characters, particles, floating damage and screen shake
 - Responsive interface, keyboard-focusable controls and reduced-motion support
 - Local run saves between dungeon floors

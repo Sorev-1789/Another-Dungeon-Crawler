@@ -145,6 +145,51 @@ export const CARDS: Record<string, CardDef> = {
     effects: [{ kind: 'block', value: 14 }, { kind: 'strength', value: 1 }],
     icon: 'wall'
   },
+  mend: {
+    id: 'mend',
+    name: 'Mend',
+    description: 'Heal 6 HP. Draw 1 card.',
+    cost: 1,
+    type: 'skill',
+    rarity: 'uncommon',
+    target: 'none',
+    effects: [{ kind: 'heal', value: 6 }, { kind: 'draw', value: 1 }],
+    icon: 'heart'
+  },
+  sunder: {
+    id: 'sunder',
+    name: 'Sunder',
+    description: 'Deal 5 damage. Apply 2 Vulnerable.',
+    cost: 1,
+    type: 'attack',
+    rarity: 'uncommon',
+    target: 'enemy',
+    effects: [{ kind: 'damage', value: 5 }, { kind: 'vulnerable', value: 2 }],
+    icon: 'axe'
+  },
+  haste: {
+    id: 'haste',
+    name: 'Haste',
+    description: 'Draw 2 cards. Exhaust.',
+    cost: 0,
+    type: 'skill',
+    rarity: 'common',
+    target: 'none',
+    effects: [{ kind: 'draw', value: 2 }],
+    icon: 'wind',
+    exhaust: true
+  },
+  warCry: {
+    id: 'warCry',
+    name: 'War Cry',
+    description: 'Gain 6 Block and 1 Strength.',
+    cost: 1,
+    type: 'power',
+    rarity: 'common',
+    target: 'none',
+    effects: [{ kind: 'block', value: 6 }, { kind: 'strength', value: 1 }],
+    icon: 'banner'
+  },
   hex: {
     id: 'hex',
     name: 'Hex',
@@ -169,7 +214,7 @@ export const CARDS: Record<string, CardDef> = {
   }
 };
 
-export const REWARD_CARD_IDS = ['firebolt', 'heavy', 'quick', 'volley', 'fortify', 'siphon', 'rally', 'blink', 'bloodPact', 'storm', 'bulwark'];
+export const REWARD_CARD_IDS = ['firebolt', 'heavy', 'quick', 'volley', 'fortify', 'siphon', 'rally', 'blink', 'bloodPact', 'storm', 'bulwark', 'mend', 'sunder', 'haste', 'warCry'];
 
 export const ENEMIES: Record<string, EnemyDef> = {
   goblin: {

@@ -346,6 +346,37 @@ document.addEventListener('click', (event) => {
   void handleAction(target.dataset.action ?? '', target);
 });
 
+document.addEventListener('keydown', (event) => {
+  const target = event.target as HTMLElement | null;
+  if (target?.matches('input, textarea, select') || event.metaKey || event.ctrlKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'escape' && deckOpen) {
+    event.preventDefault();
+    deckOpen = false;
+    render();
+    return;
+  }
+  if (key === 'd') {
+    event.preventDefault();
+    deckOpen = !deckOpen;
+    render();
+    return;
+  }
+  if (screen !== 'combat' || busy || !combat) return;
+  if (key === 'e') {
+    event.preventDefault();
+    document.querySelector<HTMLElement>('[data-action="end-turn"]')?.click();
+    return;
+  }
+  const index = Number(key) - 1;
+  if (Number.isInteger(index) && index >= 0 && index < 9) {
+    const card = combat.hand[index];
+    if (!card) return;
+    event.preventDefault();
+    Array.from(document.querySelectorAll<HTMLElement>('[data-action="play-card"]')).find((element) => element.dataset.uid === card.uid)?.click();
+  }
+});
+
 function renderTopbar(): void {
   topbar.classList.toggle('hidden', screen === 'title');
   const hpPercent = Math.max(0, (run.hero.hp / run.hero.maxHp) * 100);
@@ -400,6 +431,7 @@ function enemyHtml(enemy: CombatState['enemies'][number]): string {
   const dead = enemy.hp <= 0;
   const intentIcon = enemy.intent.kind === 'attack' || enemy.intent.kind === 'attackDebuff' ? 'sword' : enemy.intent.kind === 'defend' ? 'shield' : enemy.intent.kind === 'buff' ? 'banner' : 'eye';
   const statuses = [
+    enemy.enraged ? 'ENRAGED' : '',
     enemy.statuses.strength > 0 ? `STR ${enemy.statuses.strength}` : '',
     enemy.statuses.weak > 0 ? `WEAK ${enemy.statuses.weak}` : '',
     enemy.statuses.vulnerable > 0 ? `VULN ${enemy.statuses.vulnerable}` : ''
@@ -441,7 +473,7 @@ function titleTemplate(): string {
         <button class="primary-button" data-action="new-run">Begin descent ${icon('spark')}</button>
         ${hasSave() ? '<button class="secondary-button" data-action="continue">Continue descent</button>' : ''}
       </div>
-      <div class="title-footer"><span>6 floors</span><i></i><span>15 card types</span><i></i><span>1 dungeon heart</span></div>
+      <div class="title-footer"><span>6 floors</span><i></i><span>19 card types</span><i></i><span>1 dungeon heart</span></div>
     </section>
   `;
 }
@@ -490,6 +522,7 @@ function combatTemplate(): string {
           <span>${icon('deck')} Draw <b>${combat.drawPile.length}</b></span>
           <span>Discard <b>${combat.discardPile.length}</b></span>
           <span>Exhaust <b>${combat.exhaustPile.length}</b></span>
+          <small class="keyboard-hint">1–9 cards · E end turn · D deck</small>
         </div>
         <div class="hand">${combat.hand.map((card) => cardHtml(card, 'play')).join('')}</div>
         <div class="turn-controls">
