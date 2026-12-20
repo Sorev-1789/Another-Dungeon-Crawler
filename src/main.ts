@@ -38,6 +38,10 @@ let deckOpen = false;
 let busy = false;
 let toastTimer = 0;
 
+const TYPE_LABELS: Record<string, string> = { attack: 'Attaque', skill: 'Compétence', power: 'Pouvoir', curse: 'Malédiction' };
+const RARITY_LABELS: Record<string, string> = { basic: 'Base', common: 'Commun', uncommon: 'Peu commun', rare: 'Rare', curse: 'Malédiction' };
+const STATUS_LABELS: Record<string, string> = { weak: 'Faiblesse', vulnerable: 'Vulnérabilité' };
+
 renderer.setEnemySelectHandler((uid) => {
   if (!combat || combat.phase !== 'player' || busy) return;
   combat.selectedEnemyUid = uid;
@@ -215,7 +219,7 @@ async function handleAction(action: string, element: HTMLElement): Promise<void>
       if (loadRun()) {
         screen = 'map';
         render();
-      } else showToast('No saved descent found.');
+      } else showToast('Aucune partie sauvegardée.');
       break;
     case 'title':
       screen = 'title';
@@ -243,11 +247,11 @@ async function handleAction(action: string, element: HTMLElement): Promise<void>
         render();
       }
       break;
-    case 'play-card':
+    case 'play-card': {
       if (!combat || busy || !uid) return;
       const result = playCard(combat, run.hero, uid, combat.selectedEnemyUid ?? undefined);
       if (!result.ok) {
-        showToast(result.error ?? 'Cannot play this card.');
+        showToast(result.error ?? 'Carte injouable.');
         return;
       }
       handleEvents(result.events);
@@ -262,6 +266,7 @@ async function handleAction(action: string, element: HTMLElement): Promise<void>
         }, 750);
       }
       break;
+    }
     case 'end-turn':
       await endTurn();
       break;
@@ -275,7 +280,7 @@ async function handleAction(action: string, element: HTMLElement): Promise<void>
     case 'camp-rest': {
       const healed = Math.min(run.hero.maxHp - run.hero.hp, Math.ceil(run.hero.maxHp * 0.25));
       run.hero.hp += healed;
-      showToast(`Rested for ${healed} HP.`);
+      showToast(`Repos de ${healed} PV.`);
       advanceFloor();
       break;
     }
@@ -285,7 +290,7 @@ async function handleAction(action: string, element: HTMLElement): Promise<void>
       break;
     case 'camp-remove':
       if (run.hero.gold < 50) {
-        showToast('Card removal costs 50 gold.');
+        showToast('La purge d’une carte coûte 50 or.');
         return;
       }
       campMode = 'remove';
@@ -297,17 +302,17 @@ async function handleAction(action: string, element: HTMLElement): Promise<void>
       if (!card) return;
       if (campMode === 'upgrade') {
         if (card.upgraded) {
-          showToast('This card is already upgraded.');
+          showToast('Cette carte est déjà améliorée.');
           return;
         }
         upgradeCard(card);
-        showToast(`${cardName(card)} forged.`);
+        showToast(`${cardName(card)} améliorée.`);
         advanceFloor();
       } else if (campMode === 'remove') {
         if (run.hero.gold < 50) return;
         removeCard(run, uid);
         run.hero.gold -= 50;
-        showToast('Card removed from your deck.');
+        showToast('Carte retirée du deck.');
         advanceFloor();
       }
       break;
@@ -381,20 +386,22 @@ function renderTopbar(): void {
   topbar.classList.toggle('hidden', screen === 'title');
   const hpPercent = Math.max(0, (run.hero.hp / run.hero.maxHp) * 100);
   topbar.innerHTML = `
-    <div class="brand">${icon('spark')}<span>ANOTHER DUNGEON</span></div>
+    <div class="hero-identity">
+      <span class="hero-avatar">${icon('cat')}</span>
+      <div><b>LE BALEFRÉ</b><span class="floor-label">ÉTAGE ${Math.min(run.floorIndex + 1, run.floors.length)}/${run.floors.length}</span></div>
+    </div>
     <div class="hero-vitals">
-      <div class="hp-vital" title="Health">
+      <div class="hp-vital" title="Points de vie">
         ${icon('heart')}
         <div class="mini-bar"><span style="width:${hpPercent}%"></span></div>
         <b>${run.hero.hp}/${run.hero.maxHp}</b>
       </div>
-      <div class="gold-vital" title="Gold">${icon('gold')}<b>${run.hero.gold}</b></div>
+      <div class="gold-vital" title="Or">${icon('fish')}<b>${run.hero.gold}</b></div>
       <div class="relic-row">${run.hero.relics.map((relic) => `<span class="relic-chip" title="${RELICS[relic].name}: ${RELICS[relic].description}">${icon(RELICS[relic].icon)}</span>`).join('')}</div>
     </div>
     <div class="top-actions">
-      <span class="floor-label">FLOOR ${Math.min(run.floorIndex + 1, run.floors.length)}/${run.floors.length}</span>
-      <button class="icon-button deck-button" data-action="deck" title="View deck">${icon('deck')}<span>${run.hero.deck.length}</span></button>
-      <button class="icon-button" data-action="mute" title="Toggle sound">${icon(audio.muted ? 'mute' : 'volume')}</button>
+      <button class="icon-button deck-button" data-action="deck" title="Voir le deck">${icon('deck')}<span>${run.hero.deck.length}</span></button>
+      <button class="icon-button" data-action="mute" title="Activer ou couper le son">${icon(audio.muted ? 'mute' : 'volume')}</button>
     </div>
   `;
 }
@@ -403,13 +410,13 @@ function mapNodeHtml(node: MapNode): string {
   const current = node.floor === run.floorIndex;
   const completed = node.floor < run.floorIndex;
   const locked = node.floor > run.floorIndex;
-  const nodeIcon = node.type === 'combat' ? 'sword' : node.type === 'elite' ? 'skull' : node.type === 'camp' ? 'camp' : node.type === 'treasure' ? 'chest' : 'boss';
+  const nodeIcon = node.type === 'combat' ? 'claw' : node.type === 'elite' ? 'rat' : node.type === 'camp' ? 'camp' : node.type === 'treasure' ? 'chest' : 'crown';
   const action = current ? `data-action="select-node" data-id="${node.id}"` : 'disabled';
   return `
     <button class="map-node ${node.type} ${current ? 'current' : ''} ${completed ? 'completed' : ''} ${locked ? 'locked' : ''}" ${action}>
       <span class="node-icon">${icon(nodeIcon)}</span>
       <span class="node-copy"><b>${node.name}</b><small>${node.subtitle}</small></span>
-      <span class="node-state">${completed ? icon('check') : locked ? icon('lock') : icon('spark')}</span>
+      <span class="node-state">${completed ? icon('check') : locked ? icon('lock') : icon('paw')}</span>
     </button>
   `;
 }
@@ -420,7 +427,8 @@ function intentLabel(enemy: CombatState['enemies'][number]): string {
   if (intent.kind === 'attack' || intent.kind === 'attackDebuff') {
     const damage = previewEnemyDamage(combat, enemy, intent.value);
     const times = intent.times && intent.times > 1 ? ` ×${intent.times}` : '';
-    return `Attack ${damage}${times}${intent.status ? ` · ${intent.status}` : ''}`;
+    const status = intent.status ? ` · ${STATUS_LABELS[intent.status]}` : '';
+    return `Attaque ${damage}${times}${status}`;
   }
   return intent.text;
 }
@@ -429,12 +437,12 @@ function enemyHtml(enemy: CombatState['enemies'][number]): string {
   const def = ENEMIES[enemy.defId];
   const selected = combat?.selectedEnemyUid === enemy.uid;
   const dead = enemy.hp <= 0;
-  const intentIcon = enemy.intent.kind === 'attack' || enemy.intent.kind === 'attackDebuff' ? 'sword' : enemy.intent.kind === 'defend' ? 'shield' : enemy.intent.kind === 'buff' ? 'banner' : 'eye';
+  const intentIcon = enemy.intent.kind === 'attack' || enemy.intent.kind === 'attackDebuff' ? 'claw' : enemy.intent.kind === 'defend' ? 'shield' : enemy.intent.kind === 'buff' ? 'banner' : 'eye';
   const statuses = [
-    enemy.enraged ? 'ENRAGED' : '',
-    enemy.statuses.strength > 0 ? `STR ${enemy.statuses.strength}` : '',
-    enemy.statuses.weak > 0 ? `WEAK ${enemy.statuses.weak}` : '',
-    enemy.statuses.vulnerable > 0 ? `VULN ${enemy.statuses.vulnerable}` : ''
+    enemy.enraged ? 'ENRAGÉ' : '',
+    enemy.statuses.strength > 0 ? `FORCE ${enemy.statuses.strength}` : '',
+    enemy.statuses.weak > 0 ? `FAIBLESSE ${enemy.statuses.weak}` : '',
+    enemy.statuses.vulnerable > 0 ? `VULN. ${enemy.statuses.vulnerable}` : ''
   ].filter(Boolean).join(' · ');
   return `
     <button class="enemy-card ${selected ? 'selected' : ''} ${dead ? 'dead' : ''}" data-action="select-enemy" data-uid="${enemy.uid}" ${dead ? 'disabled' : ''}>
@@ -456,7 +464,7 @@ function cardHtml(card: CardInstance, mode: 'play' | 'reward' | 'camp' | 'none')
       <span class="card-cost">${def.cost}</span>
       <span class="card-art">${icon(def.icon)}<i class="rarity-gem"></i></span>
       <span class="card-name">${cardName(card)}</span>
-      <span class="card-type">${def.type} · ${def.rarity}</span>
+      <span class="card-type">${TYPE_LABELS[def.type]} · ${RARITY_LABELS[def.rarity]}</span>
       <span class="card-description">${describeCard(def, card.upgraded)}</span>
       ${error ? `<span class="card-error">${error}</span>` : ''}
     </button>
@@ -466,14 +474,14 @@ function cardHtml(card: CardInstance, mode: 'play' | 'reward' | 'camp' | 'none')
 function titleTemplate(): string {
   return `
     <section class="title-screen">
-      <div class="title-kicker">TACTICAL DECK-BUILDING</div>
-      <h1><span>ANOTHER</span><strong>DUNGEON</strong><em>CRAWLER</em></h1>
-      <p>Descend. Draft your deck. Break the Heart.</p>
+      <div class="title-kicker">DECK BUILDER FÉLIN</div>
+      <h1><span>DUNGEON</span><strong>CHATS</strong><em>DES ÉGOUTS</em></h1>
+      <p>Des griffes, des cartes et un roi rat à abattre.</p>
       <div class="title-actions">
-        <button class="primary-button" data-action="new-run">Begin descent ${icon('spark')}</button>
-        ${hasSave() ? '<button class="secondary-button" data-action="continue">Continue descent</button>' : ''}
+        <button class="primary-button" data-action="new-run">Commencer l’aventure ${icon('paw')}</button>
+        ${hasSave() ? '<button class="secondary-button" data-action="continue">Continuer l’aventure</button>' : ''}
       </div>
-      <div class="title-footer"><span>6 floors</span><i></i><span>19 card types</span><i></i><span>1 dungeon heart</span></div>
+      <div class="title-footer"><span>6 étages</span><i></i><span>19 cartes</span><i></i><span>1 roi rat</span></div>
     </section>
   `;
 }
@@ -482,20 +490,20 @@ function mapTemplate(): string {
   return `
     <section class="map-screen">
       <div class="section-heading">
-        <div><span class="eyebrow">THE SUNKEN CRYPT</span><h2>Choose your descent</h2></div>
+        <div><span class="eyebrow">LE DONJON DES RATS</span><h2>Choisis ta prochaine salle</h2></div>
         <div class="floor-pips">${run.floors.map((_, index) => `<i class="${index < run.floorIndex ? 'done' : index === run.floorIndex ? 'active' : ''}"></i>`).join('')}</div>
       </div>
       <div class="map-scroll">
         <div class="map-floors">
           ${run.floors.map((floor, floorIndex) => `
             <div class="map-floor ${floorIndex === run.floorIndex ? 'active' : ''} ${floorIndex < run.floorIndex ? 'done' : ''}">
-              <div class="map-floor-label">FLOOR ${floorIndex + 1}</div>
+              <div class="map-floor-label">ÉTAGE ${floorIndex + 1}</div>
               <div class="map-nodes">${floor.map(mapNodeHtml).join('')}</div>
             </div>
           `).join('')}
         </div>
       </div>
-      <div class="map-hint">${icon('spark')} Select a glowing chamber to continue</div>
+      <div class="map-hint">${icon('paw')} Choisis une salle illuminée</div>
     </section>
   `;
 }
@@ -503,31 +511,30 @@ function mapTemplate(): string {
 function combatTemplate(): string {
   if (!combat) return '';
   const playerStatuses = [
-    combat.statuses.strength > 0 ? `STR ${combat.statuses.strength}` : '',
-    combat.statuses.weak > 0 ? `WEAK ${combat.statuses.weak}` : '',
-    combat.statuses.vulnerable > 0 ? `VULN ${combat.statuses.vulnerable}` : ''
+    combat.statuses.strength > 0 ? `FORCE ${combat.statuses.strength}` : '',
+    combat.statuses.weak > 0 ? `FAIBLESSE ${combat.statuses.weak}` : '',
+    combat.statuses.vulnerable > 0 ? `VULN. ${combat.statuses.vulnerable}` : ''
   ].filter(Boolean).join(' · ');
   return `
     <section class="combat-screen">
       <div class="player-panel glass">
-        <span class="eyebrow">THE DELVER</span>
-        <b>${run.hero.hp}/${run.hero.maxHp} HP</b>
-        <span class="player-block">${icon('shield')} ${combat.block} Block</span>
+        <span class="player-avatar">${icon('cat')}</span>
+        <div class="player-copy"><span class="eyebrow">LE BALEFRÉ</span><b>${run.hero.hp}/${run.hero.maxHp} PV</b></div>
+        <span class="player-block">${icon('shield')} ${combat.block} Armure</span>
         ${playerStatuses ? `<small>${playerStatuses}</small>` : ''}
       </div>
       <div class="enemy-hud">${combat.enemies.map(enemyHtml).join('')}</div>
-      <div class="combat-log glass">${combat.log.slice(0, 4).map((entry, index) => `<div class="${index === 0 ? 'latest' : ''}">${entry}</div>`).join('')}</div>
       <div class="combat-bottom">
         <div class="pile-stats glass">
-          <span>${icon('deck')} Draw <b>${combat.drawPile.length}</b></span>
-          <span>Discard <b>${combat.discardPile.length}</b></span>
-          <span>Exhaust <b>${combat.exhaustPile.length}</b></span>
-          <small class="keyboard-hint">1–9 cards · E end turn · D deck</small>
+          <span>${icon('deck')} Pioche <b>${combat.drawPile.length}</b></span>
+          <span>Défausse <b>${combat.discardPile.length}</b></span>
+          <span>Éliminé <b>${combat.exhaustPile.length}</b></span>
+          <small class="keyboard-hint">1–9 cartes · E fin de tour · D deck</small>
         </div>
         <div class="hand">${combat.hand.map((card) => cardHtml(card, 'play')).join('')}</div>
         <div class="turn-controls">
-          <div class="energy-orb"><b>${combat.energy}</b><span>/${combat.maxEnergy}</span><small>ENERGY</small></div>
-          <button class="end-turn" data-action="end-turn" ${busy || combat.phase !== 'player' ? 'disabled' : ''}>End turn ${icon('spark')}</button>
+          <div class="energy-orb">${icon('paw')}<div class="energy-numbers"><b>${combat.energy}</b><span>/${combat.maxEnergy}</span></div><small>ÉNERGIE</small></div>
+          <button class="end-turn" data-action="end-turn" ${busy || combat.phase !== 'player' ? 'disabled' : ''}>Fin de tour ${icon('paw')}</button>
         </div>
       </div>
     </section>
@@ -538,12 +545,12 @@ function rewardTemplate(): string {
   return `
     <section class="overlay-screen">
       <div class="reward-panel glass">
-        <span class="eyebrow">VICTORY</span>
-        <h2>Spoils of war</h2>
-        <p class="reward-gold">${icon('gold')} +${rewardGold} gold ${run.hero.relics.includes('chalice') ? '· Blood Chalice healed 4 HP' : ''}</p>
-        <h3>Choose a card for your deck</h3>
+        <span class="eyebrow">VICTOIRE</span>
+        <h2>Butin de guerre</h2>
+        <p class="reward-gold">${icon('fish')} +${rewardGold} or ${run.hero.relics.includes('chalice') ? '· Calice de sang : +4 PV' : ''}</p>
+        <h3>Choisis une carte pour ton deck</h3>
         <div class="reward-cards">${rewardOptions.map((id) => cardHtml({ uid: `reward-${id}`, defId: id, upgraded: false }, 'reward')).join('')}</div>
-        <button class="text-button" data-action="skip-reward">Skip reward and continue</button>
+        <button class="text-button" data-action="skip-reward">Passer la récompense</button>
       </div>
     </section>
   `;
@@ -554,11 +561,11 @@ function campTemplate(): string {
     return `
       <section class="overlay-screen">
         <div class="camp-panel glass">
-          <span class="eyebrow">ASHEN CAMP</span>
-          <h2>${campMode === 'upgrade' ? 'Forge a card' : 'Remove a card'}</h2>
-          <p>${campMode === 'upgrade' ? 'Choose a card to upgrade permanently.' : `Choose a card to remove for 50 gold. You have ${run.hero.gold} gold.`}</p>
+          <span class="eyebrow">CAMP DES CHATS</span>
+          <h2>${campMode === 'upgrade' ? 'Forge une carte' : 'Purge une carte'}</h2>
+          <p>${campMode === 'upgrade' ? 'Choisis une carte à améliorer définitivement.' : `Choisis une carte à retirer pour 50 or. Tu as ${run.hero.gold} or.`}</p>
           <div class="deck-grid camp-deck">${run.hero.deck.map((card) => cardHtml(card, 'camp')).join('')}</div>
-          <button class="text-button" data-action="camp-back">Back to camp</button>
+          <button class="text-button" data-action="camp-back">Retour au camp</button>
         </div>
       </section>
     `;
@@ -566,13 +573,13 @@ function campTemplate(): string {
   return `
     <section class="overlay-screen">
       <div class="camp-panel glass">
-        <span class="eyebrow">ASHEN CAMP</span>
-        <h2>A moment of respite</h2>
-        <p>Choose one ritual before descending deeper.</p>
+        <span class="eyebrow">CAMP DES CHATS</span>
+        <h2>Un moment de répit</h2>
+        <p>Choisis un rituel avant de descendre plus profond.</p>
         <div class="camp-options">
-          <button class="camp-option" data-action="camp-rest">${icon('camp')}<b>Rest</b><span>Heal 25% of your max HP.</span></button>
-          <button class="camp-option" data-action="camp-forge">${icon('flame')}<b>Forge</b><span>Upgrade one card in your deck.</span></button>
-          <button class="camp-option" data-action="camp-remove">${icon('close')}<b>Purge</b><span>Remove a card for 50 gold.</span></button>
+          <button class="camp-option" data-action="camp-rest">${icon('camp')}<b>Repos</b><span>Soigne 25 % de tes PV maximum.</span></button>
+          <button class="camp-option" data-action="camp-forge">${icon('flame')}<b>Forge</b><span>Améliore une carte de ton deck.</span></button>
+          <button class="camp-option" data-action="camp-remove">${icon('close')}<b>Purge</b><span>Retire une carte pour 50 or.</span></button>
         </div>
       </div>
     </section>
@@ -583,9 +590,9 @@ function treasureTemplate(): string {
   return `
     <section class="overlay-screen">
       <div class="treasure-panel glass">
-        <span class="eyebrow">RELIC VAULT</span>
-        <h2>Claim a relic</h2>
-        <p>Ancient power hums in the dark.</p>
+        <span class="eyebrow">COFFRE AUX RELIQUES</span>
+        <h2>Réclame une relique</h2>
+        <p>Une ancienne puissance murmure dans le noir.</p>
         <div class="relic-options">${treasureOptions.map((id) => `<button class="relic-option" data-action="choose-relic" data-relic="${id}">${icon(RELICS[id].icon)}<b>${RELICS[id].name}</b><span>${RELICS[id].description}</span></button>`).join('')}</div>
       </div>
     </section>
@@ -597,11 +604,11 @@ function endTemplate(): string {
   return `
     <section class="overlay-screen end-screen">
       <div class="end-panel glass">
-        <span class="eyebrow">${victory ? 'THE HEART IS SILENT' : 'THE DUNGEON CLAIMS ANOTHER'}</span>
-        <h2>${victory ? 'Descent complete' : 'You have fallen'}</h2>
-        <p>${victory ? 'Dawn breaks over the Sunken Crypt. Your deck remembers every battle.' : 'The crypt keeps its secrets. Return with a sharper deck.'}</p>
-        <div class="end-stats"><span>Floors <b>${Math.min(run.floorIndex + 1, run.floors.length)}/${run.floors.length}</b></span><span>Deck <b>${run.hero.deck.length}</b></span><span>Gold <b>${run.hero.gold}</b></span></div>
-        <div class="title-actions"><button class="primary-button" data-action="restart">Descend again ${icon('spark')}</button><button class="secondary-button" data-action="title">Title screen</button></div>
+        <span class="eyebrow">${victory ? 'LE ROI-RAT EST VAINCU' : 'LE DONJON GAGNE'}</span>
+        <h2>${victory ? 'Descente terminée' : 'Tu as été vaincu'}</h2>
+        <p>${victory ? 'Le soleil se lève sur les égouts. Ton deck se souvient de chaque bataille.' : 'Le donjon garde ses secrets. Reviens avec un deck plus affûté.'}</p>
+        <div class="end-stats"><span>Étages <b>${Math.min(run.floorIndex + 1, run.floors.length)}/${run.floors.length}</b></span><span>Deck <b>${run.hero.deck.length}</b></span><span>Or <b>${run.hero.gold}</b></span></div>
+        <div class="title-actions"><button class="primary-button" data-action="restart">Rejouer ${icon('paw')}</button><button class="secondary-button" data-action="title">Écran titre</button></div>
       </div>
     </section>
   `;
@@ -628,7 +635,7 @@ function renderModal(): void {
   modalRoot.innerHTML = `
     <div class="modal-backdrop">
       <div class="deck-modal glass">
-        <div class="modal-heading"><div><span class="eyebrow">YOUR ARSENAL</span><h2>Deck · ${run.hero.deck.length} cards</h2></div><button class="icon-button" data-action="close-modal">${icon('close')}</button></div>
+        <div class="modal-heading"><div><span class="eyebrow">TON ARSENAL</span><h2>Deck · ${run.hero.deck.length} cartes</h2></div><button class="icon-button" data-action="close-modal">${icon('close')}</button></div>
         <div class="deck-grid">${run.hero.deck.map((card) => cardHtml(card, 'none')).join('')}</div>
       </div>
     </div>

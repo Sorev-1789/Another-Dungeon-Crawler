@@ -1,5 +1,5 @@
 import { ENEMIES } from './data';
-import type { CombatEvent, CombatState, EnemyState, HeroState } from './types';
+import type { CombatEvent, CombatState, EnemyKind, EnemyState, HeroState } from './types';
 
 type RenderMode = 'title' | 'map' | 'combat';
 
@@ -21,7 +21,6 @@ interface Floater {
   text: string;
   color: string;
   life: number;
-  maxLife: number;
 }
 
 interface Bounds {
@@ -53,7 +52,7 @@ export class DungeonRenderer {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Canvas 2D is unavailable.');
+    if (!context) throw new Error('Canvas 2D unavailable.');
     this.ctx = context;
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -82,21 +81,20 @@ export class DungeonRenderer {
         const critical = event.raw >= 15;
         this.shake = Math.max(this.shake, event.target === 'player' ? 10 : critical ? 7 : 4);
         if (event.target === 'player') this.heroHitAt = now;
-        this.spawnBurst(position.x, position.y, event.target === 'player' ? '#ef6a6a' : '#f0b35a', critical ? 20 : 12, critical ? 180 : 120);
-        const text = event.amount > 0 ? `-${event.amount}` : `BLOCK ${event.blocked}`;
-        this.addFloater(position.x, position.y - 30, text, event.amount > 0 ? '#ffb0a0' : '#9fd8ff');
+        this.spawnBurst(position.x, position.y, event.target === 'player' ? '#ff7b72' : '#ffd166', critical ? 20 : 12, critical ? 180 : 120);
+        this.addFloater(position.x, position.y - 30, event.amount > 0 ? `-${event.amount}` : `BLOC ${event.blocked}`, event.amount > 0 ? '#ffb3a7' : '#9fd8ff');
         break;
       }
       case 'block': {
         const position = this.targetPosition(event.target);
         this.spawnBurst(position.x, position.y, '#8fc9ff', 10, 90);
-        this.addFloater(position.x, position.y - 30, `+${event.amount} BLOCK`, '#9fd8ff');
+        this.addFloater(position.x, position.y - 30, `+${event.amount} ARMURE`, '#9fd8ff');
         break;
       }
       case 'heal': {
         const position = this.targetPosition(event.target);
         this.spawnBurst(position.x, position.y, '#7ce0a3', 14, 80);
-        this.addFloater(position.x, position.y - 30, `+${event.amount} HP`, '#9af0b8');
+        this.addFloater(position.x, position.y - 30, `+${event.amount} PV`, '#9af0b8');
         break;
       }
       case 'status': {
@@ -106,7 +104,7 @@ export class DungeonRenderer {
         break;
       }
       case 'energy':
-        this.addFloater(this.playerBounds.x + this.playerBounds.w / 2, this.playerBounds.y, `+${event.amount} ENERGY`, '#ffd98a');
+        this.addFloater(this.playerBounds.x + this.playerBounds.w / 2, this.playerBounds.y, `+${event.amount} ÉNERGIE`, '#ffd98a');
         break;
       case 'card':
         this.heroAttackAt = now;
@@ -143,8 +141,8 @@ export class DungeonRenderer {
 
   private update(delta: number): void {
     this.shake *= 0.86;
-    if (this.particles.length < 90 && Math.random() < delta * 10) {
-      const blue = Math.random() > 0.72;
+    if (this.particles.length < 80 && Math.random() < delta * 8) {
+      const green = Math.random() > 0.7;
       this.particles.push({
         x: Math.random() * this.width,
         y: this.height + 8,
@@ -153,7 +151,7 @@ export class DungeonRenderer {
         life: 2.5 + Math.random() * 2,
         maxLife: 4.5,
         size: 1 + Math.random() * 2,
-        color: blue ? '#7ea6d8' : '#d88b4a',
+        color: green ? '#9be15d' : '#e8a054',
         gravity: -2
       });
     }
@@ -185,13 +183,12 @@ export class DungeonRenderer {
   private drawBackground(time: number): void {
     const { ctx, width: w, height: h } = this;
     const gradient = ctx.createLinearGradient(0, 0, 0, h);
-    gradient.addColorStop(0, '#080a12');
-    gradient.addColorStop(0.52, '#111522');
-    gradient.addColorStop(1, '#090b12');
+    gradient.addColorStop(0, '#10141f');
+    gradient.addColorStop(0.55, '#1b2230');
+    gradient.addColorStop(1, '#0d111a');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = 'rgba(145, 165, 200, 0.045)';
+    ctx.strokeStyle = 'rgba(180, 200, 220, 0.055)';
     ctx.lineWidth = 1;
     const brickH = 42;
     for (let row = 0; row < Math.ceil(h * 0.62 / brickH); row += 1) {
@@ -208,13 +205,12 @@ export class DungeonRenderer {
         ctx.stroke();
       }
     }
-
     const floor = ctx.createLinearGradient(0, h * 0.55, 0, h);
-    floor.addColorStop(0, 'rgba(20, 25, 38, 0)');
-    floor.addColorStop(1, 'rgba(24, 28, 40, 0.95)');
+    floor.addColorStop(0, 'rgba(30, 38, 50, 0)');
+    floor.addColorStop(1, 'rgba(35, 42, 52, 0.95)');
     ctx.fillStyle = floor;
     ctx.fillRect(0, h * 0.5, w, h * 0.5);
-    ctx.strokeStyle = 'rgba(150, 170, 205, 0.07)';
+    ctx.strokeStyle = 'rgba(180, 200, 220, 0.08)';
     for (let index = -8; index <= 8; index += 1) {
       ctx.beginPath();
       ctx.moveTo(w / 2 + index * 24, h * 0.52);
@@ -228,22 +224,20 @@ export class DungeonRenderer {
       ctx.lineTo(w, y);
       ctx.stroke();
     }
-
-    this.drawArch(w * 0.5, h * 0.56, Math.min(w, h) * 0.42, time);
+    this.drawArch(w * 0.5, h * 0.56, Math.min(w, h) * 0.42);
     this.drawTorch(w * 0.08, h * 0.34, time);
     this.drawTorch(w * 0.92, h * 0.34, time + 900);
-
     const fog = ctx.createRadialGradient(w * 0.5, h * 0.7, 10, w * 0.5, h * 0.7, w * 0.65);
-    fog.addColorStop(0, 'rgba(90, 110, 150, 0.08)');
+    fog.addColorStop(0, 'rgba(120, 160, 130, 0.09)');
     fog.addColorStop(1, 'rgba(5, 7, 12, 0)');
     ctx.fillStyle = fog;
     ctx.fillRect(0, 0, w, h);
   }
 
-  private drawArch(x: number, y: number, radius: number, time: number): void {
+  private drawArch(x: number, y: number, radius: number): void {
     const { ctx } = this;
     ctx.save();
-    ctx.strokeStyle = 'rgba(130, 150, 185, 0.09)';
+    ctx.strokeStyle = 'rgba(160, 180, 200, 0.11)';
     ctx.lineWidth = Math.max(8, radius * 0.06);
     ctx.beginPath();
     ctx.moveTo(x - radius, y + radius * 0.7);
@@ -251,36 +245,30 @@ export class DungeonRenderer {
     ctx.bezierCurveTo(x - radius, y - radius * 0.75, x + radius, y - radius * 0.75, x + radius, y);
     ctx.lineTo(x + radius, y + radius * 0.7);
     ctx.stroke();
-    ctx.strokeStyle = `rgba(200, 169, 106, ${0.025 + Math.sin(time * 0.001) * 0.008})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, radius * 0.72, Math.PI, 0);
-    ctx.stroke();
     ctx.restore();
   }
 
   private drawTorch(x: number, y: number, time: number): void {
     const { ctx } = this;
-    const flicker = 1 + Math.sin(time * 0.012 + x) * 0.12 + Math.sin(time * 0.021) * 0.06;
+    const flicker = 1 + Math.sin(time * 0.012 + x) * 0.12;
     const glow = ctx.createRadialGradient(x, y, 2, x, y, 95 * flicker);
-    glow.addColorStop(0, 'rgba(255, 174, 82, 0.28)');
-    glow.addColorStop(0.35, 'rgba(210, 105, 45, 0.1)');
+    glow.addColorStop(0, 'rgba(255, 184, 92, 0.3)');
     glow.addColorStop(1, 'rgba(210, 105, 45, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(x - 110, y - 110, 220, 220);
-    ctx.strokeStyle = '#3b2b25';
+    ctx.strokeStyle = '#4a352a';
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(x, y + 12);
     ctx.lineTo(x, y + 48);
     ctx.stroke();
-    ctx.fillStyle = '#e98b45';
+    ctx.fillStyle = '#f59e55';
     ctx.beginPath();
     ctx.moveTo(x, y - 24 * flicker);
     ctx.bezierCurveTo(x + 18, y - 4, x + 10, y + 18, x, y + 20);
     ctx.bezierCurveTo(x - 12, y + 18, x - 16, y - 2, x, y - 24 * flicker);
     ctx.fill();
-    ctx.fillStyle = '#ffd98a';
+    ctx.fillStyle = '#ffe29a';
     ctx.beginPath();
     ctx.moveTo(x, y - 10 * flicker);
     ctx.bezierCurveTo(x + 7, y + 2, x + 5, y + 12, x, y + 13);
@@ -291,29 +279,19 @@ export class DungeonRenderer {
   private drawTitle(time: number): void {
     const { ctx, width: w, height: h } = this;
     const x = w / 2;
-    const y = h * 0.63;
-    const scale = Math.max(0.8, Math.min(1.5, w / 900));
+    const y = h * 0.68;
+    const scale = Math.max(0.9, Math.min(1.6, w / 850));
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    const glow = ctx.createRadialGradient(0, -40, 10, 0, -40, 180);
-    glow.addColorStop(0, 'rgba(185, 74, 72, 0.18)');
-    glow.addColorStop(1, 'rgba(185, 74, 72, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(-200, -240, 400, 400);
-    ctx.strokeStyle = 'rgba(200, 169, 106, 0.35)';
+    ctx.strokeStyle = 'rgba(240, 212, 154, 0.35)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(-85, 100);
-    ctx.lineTo(-85, -40);
-    ctx.bezierCurveTo(-85, -150, 85, -150, 85, -40);
-    ctx.lineTo(85, 100);
+    ctx.moveTo(x - 85 * scale, y + 20 * scale);
+    ctx.lineTo(x - 85 * scale, y - 120 * scale);
+    ctx.bezierCurveTo(x - 85 * scale, y - 220 * scale, x + 85 * scale, y - 220 * scale, x + 85 * scale, y - 120 * scale);
+    ctx.lineTo(x + 85 * scale, y + 20 * scale);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(200, 169, 106, 0.12)';
-    ctx.lineWidth = 14;
-    ctx.stroke();
-    this.drawHeroFigure(0, 80, 1.15, time, false, false);
     ctx.restore();
+    this.drawCat(x, y + 40 * scale, scale * 1.2, time, false, false);
   }
 
   private drawMapRunes(time: number): void {
@@ -321,7 +299,7 @@ export class DungeonRenderer {
     ctx.save();
     ctx.translate(w * 0.78, h * 0.42);
     ctx.rotate(time * 0.00005);
-    ctx.strokeStyle = 'rgba(200, 169, 106, 0.055)';
+    ctx.strokeStyle = 'rgba(240, 212, 154, 0.06)';
     ctx.lineWidth = 2;
     for (let radius = 60; radius < 260; radius += 55) {
       ctx.beginPath();
@@ -343,114 +321,161 @@ export class DungeonRenderer {
     const { ctx, width: w, height: h, combat } = this;
     ctx.save();
     if (this.shake > 0.3) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
-    const scale = Math.max(0.65, Math.min(1.25, Math.min(w / 1000, h / 700)));
-    const heroX = w * 0.18;
+    const scale = Math.max(0.7, Math.min(1.3, Math.min(w / 950, h / 680)));
+    const heroX = w * 0.2;
     const heroY = h * 0.72;
-    this.playerBounds = { x: heroX - 70 * scale, y: heroY - 150 * scale, w: 140 * scale, h: 170 * scale };
-    this.drawHeroFigure(heroX, heroY, scale, time, this.heroHitAt > 0 && time - this.heroHitAt < 220, time - this.heroAttackAt < 260);
+    this.playerBounds = { x: heroX - 75 * scale, y: heroY - 160 * scale, w: 150 * scale, h: 180 * scale };
+    this.drawCat(heroX, heroY, scale, time, time - this.heroHitAt < 220, time - this.heroAttackAt < 260);
     if (combat.block > 0) {
-      ctx.fillStyle = 'rgba(120, 180, 255, 0.16)';
-      ctx.strokeStyle = 'rgba(150, 205, 255, 0.65)';
+      ctx.fillStyle = 'rgba(120, 180, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(150, 205, 255, 0.7)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(heroX, heroY - 70 * scale, 75 * scale + Math.sin(time * 0.004) * 3, 0, Math.PI * 2);
+      ctx.arc(heroX, heroY - 75 * scale, 78 * scale + Math.sin(time * 0.004) * 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
-
     const enemies = combat.enemies;
     const count = Math.max(1, enemies.length);
     enemies.forEach((enemy, index) => {
-      const x = w * (0.42 + ((index + 0.5) / count) * 0.52);
+      const x = w * (0.44 + ((index + 0.5) / count) * 0.5);
       const y = h * 0.72;
       const enemyScale = scale * (enemy.defId === 'boss' ? 1.35 : enemy.defId === 'knight' ? 1.15 : 1);
-      const bounds = { x: x - 65 * enemyScale, y: y - 155 * enemyScale, w: 130 * enemyScale, h: 175 * enemyScale };
+      const bounds = { x: x - 70 * enemyScale, y: y - 160 * enemyScale, w: 140 * enemyScale, h: 180 * enemyScale };
       this.enemyBounds.set(enemy.uid, bounds);
-      const selected = combat.selectedEnemyUid === enemy.uid && enemy.hp > 0;
-      if (selected) {
-        ctx.strokeStyle = 'rgba(230, 190, 110, 0.65)';
+      if (combat.selectedEnemyUid === enemy.uid && enemy.hp > 0) {
+        ctx.strokeStyle = 'rgba(255, 214, 120, 0.8)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(x, y + 8, 58 * enemyScale, 18 * enemyScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 8, 62 * enemyScale, 18 * enemyScale, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
-      this.drawEnemyFigure(enemy, x, y, enemyScale, time);
-      this.drawEnemyHealth(enemy, x, y - 145 * enemyScale, enemyScale);
+      this.drawRat(enemy, x, y, enemyScale, time);
+      this.drawEnemyHealth(enemy, x, y - 150 * enemyScale, enemyScale);
     });
     ctx.restore();
   }
 
-  private drawHeroFigure(x: number, y: number, scale: number, time: number, hit: boolean, attacking: boolean): void {
+  private drawCat(x: number, y: number, scale: number, time: number, hit: boolean, attacking: boolean): void {
     const { ctx } = this;
     const bob = Math.sin(time * 0.003) * 3;
-    const lunge = attacking ? 24 : 0;
+    const lunge = attacking ? 26 : 0;
     ctx.save();
     ctx.translate(x + lunge, y + bob);
     ctx.scale(scale, scale);
     ctx.globalAlpha = hit ? 0.65 + Math.sin(time * 0.08) * 0.25 : 1;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
     ctx.beginPath();
-    ctx.ellipse(0, 8, 48, 12, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 8, 52, 13, 0, 0, Math.PI * 2);
     ctx.fill();
-    const cloak = ctx.createLinearGradient(0, -120, 0, 10);
-    cloak.addColorStop(0, hit ? '#d98b8b' : '#384157');
-    cloak.addColorStop(1, '#11141f');
-    ctx.fillStyle = cloak;
+    ctx.strokeStyle = '#c97b4a';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, -118);
-    ctx.bezierCurveTo(-42, -100, -48, -40, -38, 4);
-    ctx.lineTo(-12, -8);
-    ctx.lineTo(0, 8);
-    ctx.lineTo(14, -8);
-    ctx.lineTo(40, 4);
-    ctx.bezierCurveTo(48, -42, 40, -102, 0, -118);
+    ctx.moveTo(28, -42);
+    ctx.bezierCurveTo(70, -50, 72, -100, 48, -112);
+    ctx.stroke();
+    const body = ctx.createLinearGradient(0, -110, 0, 10);
+    body.addColorStop(0, hit ? '#ffb3a7' : '#f2b56b');
+    body.addColorStop(1, '#b96b3f');
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 38, 52, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#171b28';
+    ctx.fillStyle = '#f8d49a';
     ctx.beginPath();
-    ctx.arc(0, -112, 28, Math.PI, 0);
-    ctx.lineTo(24, -82);
-    ctx.lineTo(-24, -82);
+    ctx.ellipse(0, -48, 22, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f2b56b';
+    ctx.beginPath();
+    ctx.moveTo(-34, -104);
+    ctx.lineTo(-42, -142);
+    ctx.lineTo(-12, -122);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#d7b47a';
     ctx.beginPath();
-    ctx.arc(0, -103, 13, 0, Math.PI * 2);
+    ctx.moveTo(34, -104);
+    ctx.lineTo(42, -142);
+    ctx.lineTo(12, -122);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#11141f';
+    ctx.fillStyle = '#f8d49a';
     ctx.beginPath();
-    ctx.arc(-5, -105, 2, 0, Math.PI * 2);
-    ctx.arc(5, -105, 2, 0, Math.PI * 2);
+    ctx.moveTo(-30, -108);
+    ctx.lineTo(-34, -130);
+    ctx.lineTo(-18, -118);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#b8c4d8';
-    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(28, -70);
-    ctx.lineTo(62, -122);
-    ctx.stroke();
-    ctx.strokeStyle = '#e7d6a7';
+    ctx.moveTo(30, -108);
+    ctx.lineTo(34, -130);
+    ctx.lineTo(18, -118);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f2b56b';
+    ctx.beginPath();
+    ctx.ellipse(0, -104, 38, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff3d6';
+    ctx.beginPath();
+    ctx.ellipse(0, -94, 24, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#20242c';
+    ctx.beginPath();
+    ctx.ellipse(-13, -110, 5, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(13, -110, 5, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#9be15d';
+    ctx.beginPath();
+    ctx.ellipse(-13, -110, 2, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(13, -110, 2, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d97a7a';
+    ctx.beginPath();
+    ctx.moveTo(-5, -96);
+    ctx.lineTo(5, -96);
+    ctx.lineTo(0, -90);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#5c4034';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(58, -116);
-    ctx.lineTo(68, -130);
+    ctx.moveTo(-8, -88);
+    ctx.quadraticCurveTo(0, -82, 8, -88);
+    ctx.moveTo(-20, -94);
+    ctx.lineTo(-48, -100);
+    ctx.moveTo(-20, -88);
+    ctx.lineTo(-48, -84);
+    ctx.moveTo(20, -94);
+    ctx.lineTo(48, -100);
+    ctx.moveTo(20, -88);
+    ctx.lineTo(48, -84);
     ctx.stroke();
-    ctx.fillStyle = '#26314a';
-    ctx.strokeStyle = '#8fa8c8';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#f2b56b';
     ctx.beginPath();
-    ctx.moveTo(-42, -76);
-    ctx.lineTo(-62, -66);
-    ctx.lineTo(-58, -28);
-    ctx.lineTo(-38, -12);
-    ctx.lineTo(-22, -32);
-    ctx.lineTo(-24, -66);
-    ctx.closePath();
+    ctx.ellipse(-24, -4, 14, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(24, -4, 14, 8, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#e8e0d0';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(30, -62);
+    ctx.lineTo(62, -116);
     ctx.stroke();
+    ctx.fillStyle = '#f8f0dc';
+    ctx.beginPath();
+    ctx.arc(66, -122, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#b96b3f';
+    ctx.beginPath();
+    ctx.arc(66, -122, 4, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
-  private drawEnemyFigure(enemy: EnemyState, x: number, y: number, scale: number, time: number): void {
+  private drawRat(enemy: EnemyState, x: number, y: number, scale: number, time: number): void {
     const { ctx } = this;
+    const kind = ENEMIES[enemy.defId].kind;
     const bob = Math.sin(time * 0.003 + x) * 4;
     ctx.save();
     ctx.translate(x, y + bob);
@@ -459,230 +484,149 @@ export class DungeonRenderer {
       ctx.globalAlpha = 0.22;
       ctx.rotate(0.18);
     }
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
     ctx.beginPath();
-    ctx.ellipse(0, 8, 48, 12, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 8, 50, 12, 0, 0, Math.PI * 2);
     ctx.fill();
-    switch (ENEMIES[enemy.defId].kind) {
-      case 'goblin':
-        this.drawGoblin(time);
-        break;
-      case 'skeleton':
-        this.drawSkeleton(time);
-        break;
-      case 'slime':
-        this.drawSlime(time);
-        break;
-      case 'wraith':
-        this.drawWraith(time);
-        break;
-      case 'knight':
-        this.drawKnight(time);
-        break;
-      case 'boss':
-        this.drawBoss(time, enemy.enraged);
-        break;
-    }
+    this.drawRatBody(kind, time, enemy.enraged);
     ctx.restore();
   }
 
-  private drawGoblin(time: number): void {
+  private drawRatBody(kind: EnemyKind, time: number, enraged: boolean): void {
     const { ctx } = this;
-    ctx.fillStyle = '#547a58';
-    ctx.beginPath();
-    ctx.ellipse(0, -62, 34, 48, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-26, -92);
-    ctx.lineTo(-52, -108);
-    ctx.lineTo(-34, -72);
-    ctx.moveTo(26, -92);
-    ctx.lineTo(52, -108);
-    ctx.lineTo(34, -72);
-    ctx.fill();
-    ctx.fillStyle = '#d7d59a';
-    ctx.beginPath();
-    ctx.arc(-11, -72, 4, 0, Math.PI * 2);
-    ctx.arc(11, -72, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#b8c4d8';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(28, -48);
-    ctx.lineTo(52, -82 + Math.sin(time * 0.004) * 4);
-    ctx.stroke();
-    ctx.fillStyle = '#2b3828';
-    ctx.fillRect(-24, -20, 16, 28);
-    ctx.fillRect(8, -20, 16, 28);
-  }
-
-  private drawSkeleton(time: number): void {
-    const { ctx } = this;
-    ctx.strokeStyle = '#c8c6b4';
-    ctx.fillStyle = '#c8c6b4';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(0, -104, 25, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#20232c';
-    ctx.beginPath();
-    ctx.arc(-9, -106, 5, 0, Math.PI * 2);
-    ctx.arc(9, -106, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#c8c6b4';
-    ctx.beginPath();
-    ctx.moveTo(0, -78);
-    ctx.lineTo(0, -28);
-    for (let index = 0; index < 4; index += 1) {
-      ctx.moveTo(-24, -68 + index * 10);
-      ctx.quadraticCurveTo(0, -58 + index * 10, 24, -68 + index * 10);
+    const ghost = kind === 'wraith';
+    const slime = kind === 'slime';
+    const armored = kind === 'knight';
+    const bone = kind === 'skeleton';
+    const king = kind === 'boss';
+    const pulse = 1 + Math.sin(time * (enraged ? 0.009 : 0.004)) * (enraged ? 0.08 : 0.04);
+    if (king && enraged) {
+      const glow = ctx.createRadialGradient(0, -80, 5, 0, -80, 100 * pulse);
+      glow.addColorStop(0, 'rgba(255, 80, 80, 0.55)');
+      glow.addColorStop(1, 'rgba(160, 30, 50, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(-120, -190, 240, 240);
     }
-    ctx.moveTo(0, -28);
-    ctx.lineTo(-20, 4);
-    ctx.moveTo(0, -28);
-    ctx.lineTo(20, 4);
+    ctx.globalAlpha *= ghost ? 0.75 : 1;
+    ctx.strokeStyle = ghost ? 'rgba(190, 205, 230, 0.5)' : '#b98282';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(30, -35);
+    ctx.bezierCurveTo(70, -30, 76, -70, 58, -88);
     ctx.stroke();
-    ctx.strokeStyle = '#9aa7b8';
-    ctx.lineWidth = 4;
+    const fur = slime ? '#6fae7a' : bone ? '#d8d4c0' : ghost ? '#9fb4d8' : armored ? '#7d8798' : king ? '#8a5a4a' : '#9a8f86';
+    ctx.fillStyle = fur;
     ctx.beginPath();
-    ctx.moveTo(28, -60);
-    ctx.lineTo(52, -112 + Math.sin(time * 0.003) * 3);
-    ctx.stroke();
-  }
-
-  private drawSlime(time: number): void {
-    const { ctx } = this;
-    const squish = 1 + Math.sin(time * 0.005) * 0.08;
-    const gradient = ctx.createRadialGradient(-10, -70, 5, 0, -50, 60);
-    gradient.addColorStop(0, '#8bc6a0');
-    gradient.addColorStop(1, '#294f4a');
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.ellipse(0, -42, 48 * squish, 42 / squish, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, slime ? -42 : -58, slime ? 50 : 38, slime ? 42 : 50, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#d7f5d0';
     ctx.beginPath();
-    ctx.arc(-14, -54, 5, 0, Math.PI * 2);
-    ctx.arc(14, -54, 5, 0, Math.PI * 2);
+    ctx.arc(-26, -100, 18, 0, Math.PI * 2);
+    ctx.arc(26, -100, 18, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#d7f5d0';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#e8b4b4';
     ctx.beginPath();
-    ctx.arc(0, -38, 14, 0.2, Math.PI - 0.2);
-    ctx.stroke();
-  }
-
-  private drawWraith(time: number): void {
-    const { ctx } = this;
-    const float = Math.sin(time * 0.002) * 8;
-    ctx.translate(0, float);
-    const gradient = ctx.createLinearGradient(0, -130, 0, 10);
-    gradient.addColorStop(0, 'rgba(190, 205, 230, 0.85)');
-    gradient.addColorStop(1, 'rgba(70, 85, 120, 0)');
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.moveTo(0, -130);
-    ctx.bezierCurveTo(-48, -110, -44, -40, -30, 4);
-    ctx.quadraticCurveTo(-12, -12, 0, 8);
-    ctx.quadraticCurveTo(12, -12, 30, 4);
-    ctx.bezierCurveTo(44, -40, 48, -110, 0, -130);
+    ctx.arc(-26, -100, 10, 0, Math.PI * 2);
+    ctx.arc(26, -100, 10, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#11152a';
+    ctx.fillStyle = fur;
     ctx.beginPath();
-    ctx.ellipse(0, -94, 24, 30, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -88, 34, 30, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#b9d8ff';
+    ctx.fillStyle = '#f4e6d0';
     ctx.beginPath();
-    ctx.arc(-8, -96, 3, 0, Math.PI * 2);
-    ctx.arc(8, -96, 3, 0, Math.PI * 2);
+    ctx.ellipse(0, -76, 20, 14, 0, 0, Math.PI * 2);
     ctx.fill();
-  }
-
-  private drawKnight(time: number): void {
-    const { ctx } = this;
-    const gradient = ctx.createLinearGradient(0, -130, 0, 0);
-    gradient.addColorStop(0, '#7d8798');
-    gradient.addColorStop(1, '#252b38');
-    ctx.fillStyle = gradient;
-    ctx.strokeStyle = '#aab4c4';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = enraged ? '#ff6b6b' : '#20242c';
     ctx.beginPath();
-    ctx.moveTo(-38, -110);
-    ctx.lineTo(38, -110);
-    ctx.lineTo(46, -20);
-    ctx.lineTo(0, 8);
-    ctx.lineTo(-46, -20);
+    ctx.arc(-12, -94, 4, 0, Math.PI * 2);
+    ctx.arc(12, -94, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e88a8a';
+    ctx.beginPath();
+    ctx.arc(0, -82, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff8e8';
+    ctx.beginPath();
+    ctx.moveTo(-8, -72);
+    ctx.lineTo(-3, -62);
+    ctx.lineTo(2, -72);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#171b24';
-    ctx.fillRect(-28, -100, 56, 18);
-    ctx.fillStyle = '#ef8c62';
-    ctx.fillRect(-18, -94, 10, 4);
-    ctx.fillRect(8, -94, 10, 4);
-    ctx.strokeStyle = '#c4ccd8';
-    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(42, -70);
-    ctx.lineTo(68, -142 + Math.sin(time * 0.003) * 3);
-    ctx.stroke();
-    ctx.fillStyle = '#303a4c';
-    ctx.beginPath();
-    ctx.moveTo(-44, -84);
-    ctx.lineTo(-70, -70);
-    ctx.lineTo(-62, -20);
-    ctx.lineTo(-36, -34);
+    ctx.moveTo(8, -72);
+    ctx.lineTo(3, -62);
+    ctx.lineTo(-2, -72);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#5c4034';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-16, -80);
+    ctx.lineTo(-42, -86);
+    ctx.moveTo(-16, -74);
+    ctx.lineTo(-42, -68);
+    ctx.moveTo(16, -80);
+    ctx.lineTo(42, -86);
+    ctx.moveTo(16, -74);
+    ctx.lineTo(42, -68);
     ctx.stroke();
-  }
-
-  private drawBoss(time: number, enraged: boolean): void {
-    const { ctx } = this;
-    const pulse = 1 + Math.sin(time * (enraged ? 0.009 : 0.004)) * (enraged ? 0.09 : 0.05);
-    const glow = ctx.createRadialGradient(0, -72, 5, 0, -72, 90 * pulse);
-    glow.addColorStop(0, enraged ? 'rgba(255, 70, 70, 0.78)' : 'rgba(255, 100, 90, 0.5)');
-    glow.addColorStop(1, 'rgba(160, 30, 50, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(-110, -180, 220, 220);
-    ctx.fillStyle = '#3b1d2a';
-    ctx.strokeStyle = '#a34a58';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(0, -140);
-    ctx.bezierCurveTo(-70, -130, -76, -40, -40, 0);
-    ctx.lineTo(0, -18);
-    ctx.lineTo(40, 0);
-    ctx.bezierCurveTo(76, -40, 70, -130, 0, -140);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = '#d5b078';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(-34, -124);
-    ctx.quadraticCurveTo(-70, -170, -46, -190);
-    ctx.moveTo(34, -124);
-    ctx.quadraticCurveTo(70, -170, 46, -190);
-    ctx.stroke();
-    ctx.fillStyle = enraged ? '#ff8a6a' : '#ffb08a';
-    ctx.beginPath();
-    ctx.arc(0, -76, 20 * pulse, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#5c1f32';
-    ctx.beginPath();
-    ctx.arc(0, -76, 9 * pulse, 0, Math.PI * 2);
-    ctx.fill();
+    if (bone) {
+      ctx.strokeStyle = '#f0ead8';
+      ctx.lineWidth = 4;
+      for (let index = 0; index < 3; index += 1) {
+        ctx.beginPath();
+        ctx.moveTo(-24, -48 + index * 10);
+        ctx.quadraticCurveTo(0, -38 + index * 10, 24, -48 + index * 10);
+        ctx.stroke();
+      }
+    }
+    if (armored) {
+      ctx.fillStyle = '#303a4c';
+      ctx.strokeStyle = '#aab4c4';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-34, -112);
+      ctx.lineTo(34, -112);
+      ctx.lineTo(40, -70);
+      ctx.lineTo(-40, -70);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#c4ccd8';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(38, -58);
+      ctx.lineTo(62, -124);
+      ctx.stroke();
+    }
+    if (king) {
+      ctx.fillStyle = '#f0c75e';
+      ctx.strokeStyle = '#9a6a2f';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-30, -122);
+      ctx.lineTo(-38, -154);
+      ctx.lineTo(-14, -138);
+      ctx.lineTo(0, -162);
+      ctx.lineTo(14, -138);
+      ctx.lineTo(38, -154);
+      ctx.lineTo(30, -122);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   private drawEnemyHealth(enemy: EnemyState, x: number, y: number, scale: number): void {
     const { ctx } = this;
-    const width = 92 * scale;
-    const height = 8 * scale;
-    ctx.fillStyle = 'rgba(5, 7, 12, 0.8)';
+    const width = 96 * scale;
+    const height = 9 * scale;
+    ctx.fillStyle = 'rgba(5, 7, 12, 0.85)';
     ctx.fillRect(x - width / 2 - 2, y - 2, width + 4, height + 4);
     ctx.fillStyle = '#3a2028';
     ctx.fillRect(x - width / 2, y, width, height);
-    ctx.fillStyle = enemy.hp / enemy.maxHp > 0.35 ? '#b94a48' : '#e07a4f';
+    ctx.fillStyle = enemy.hp / enemy.maxHp > 0.35 ? '#e05a5a' : '#f08a4f';
     ctx.fillRect(x - width / 2, y, width * Math.max(0, enemy.hp / enemy.maxHp), height);
     if (enemy.block > 0) {
       ctx.fillStyle = '#79b7f2';
@@ -708,7 +652,7 @@ export class DungeonRenderer {
     ctx.textBaseline = 'middle';
     for (const floater of this.floaters) {
       ctx.globalAlpha = Math.min(1, floater.life * 2);
-      ctx.font = '700 17px Georgia, serif';
+      ctx.font = '700 18px "Trebuchet MS", sans-serif';
       ctx.lineWidth = 4;
       ctx.strokeStyle = 'rgba(5, 7, 12, 0.85)';
       ctx.strokeText(floater.text, floater.x, floater.y);
@@ -745,7 +689,7 @@ export class DungeonRenderer {
   }
 
   private addFloater(x: number, y: number, text: string, color: string): void {
-    this.floaters.push({ x, y, text, color, life: 1.1, maxLife: 1.1 });
+    this.floaters.push({ x, y, text, color, life: 1.1 });
   }
 
   private handleClick(event: MouseEvent): void {

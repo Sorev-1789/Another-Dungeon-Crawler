@@ -3,19 +3,19 @@ import type { CardDef, CardInstance, Effect, EnemyDef, MapNode, RelicDef, RelicI
 export const CARDS: Record<string, CardDef> = {
   strike: {
     id: 'strike',
-    name: 'Strike',
-    description: 'Deal 6 damage.',
+    name: 'Griffe',
+    description: 'Inflige 6 dégâts.',
     cost: 1,
     type: 'attack',
     rarity: 'basic',
     target: 'enemy',
     effects: [{ kind: 'damage', value: 6 }],
-    icon: 'sword'
+    icon: 'claw'
   },
   guard: {
     id: 'guard',
-    name: 'Guard',
-    description: 'Gain 5 Block.',
+    name: 'Garde',
+    description: 'Gagne 5 Armure.',
     cost: 1,
     type: 'skill',
     rarity: 'basic',
@@ -25,19 +25,19 @@ export const CARDS: Record<string, CardDef> = {
   },
   firebolt: {
     id: 'firebolt',
-    name: 'Firebolt',
-    description: 'Deal 10 damage.',
+    name: 'Boule de poils',
+    description: 'Inflige 10 dégâts.',
     cost: 1,
     type: 'attack',
     rarity: 'uncommon',
     target: 'enemy',
     effects: [{ kind: 'damage', value: 10 }],
-    icon: 'flame'
+    icon: 'hairball'
   },
   heavy: {
     id: 'heavy',
-    name: 'Heavy Slash',
-    description: 'Deal 14 damage.',
+    name: 'Coup de patte',
+    description: 'Inflige 14 dégâts.',
     cost: 2,
     type: 'attack',
     rarity: 'uncommon',
@@ -47,8 +47,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   quick: {
     id: 'quick',
-    name: 'Quick Cut',
-    description: 'Deal 4 damage. Draw 1 card.',
+    name: 'Frappe éclair',
+    description: 'Inflige 4 dégâts. Pioche 1 carte.',
     cost: 0,
     type: 'attack',
     rarity: 'common',
@@ -58,8 +58,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   volley: {
     id: 'volley',
-    name: 'Volley',
-    description: 'Deal 3 damage 3 times.',
+    name: 'Pluie de griffes',
+    description: 'Inflige 3 dégâts 3 fois.',
     cost: 2,
     type: 'attack',
     rarity: 'uncommon',
@@ -69,19 +69,19 @@ export const CARDS: Record<string, CardDef> = {
   },
   fortify: {
     id: 'fortify',
-    name: 'Fortify',
-    description: 'Gain 10 Block.',
+    name: 'Fourrure durcie',
+    description: 'Gagne 10 Armure.',
     cost: 1,
     type: 'skill',
     rarity: 'uncommon',
     target: 'none',
     effects: [{ kind: 'block', value: 10 }],
-    icon: 'tower'
+    icon: 'shield'
   },
   siphon: {
     id: 'siphon',
-    name: 'Siphon',
-    description: 'Deal 5 damage. Heal 3 HP.',
+    name: 'Lait de vie',
+    description: 'Inflige 5 dégâts. Soigne 3 PV.',
     cost: 1,
     type: 'attack',
     rarity: 'rare',
@@ -91,8 +91,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   rally: {
     id: 'rally',
-    name: 'Rally',
-    description: 'Gain 2 Strength.',
+    name: 'Rugissement',
+    description: 'Gagne 2 Force.',
     cost: 1,
     type: 'power',
     rarity: 'uncommon',
@@ -102,8 +102,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   blink: {
     id: 'blink',
-    name: 'Blink',
-    description: 'Gain 4 Block. Draw 2 cards.',
+    name: 'Esquive',
+    description: 'Gagne 4 Armure. Pioche 2 cartes.',
     cost: 1,
     type: 'skill',
     rarity: 'common',
@@ -113,8 +113,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   bloodPact: {
     id: 'bloodPact',
-    name: 'Blood Pact',
-    description: 'Lose 3 HP. Gain 2 Energy. Draw 1 card.',
+    name: 'Pacte rouge',
+    description: 'Perds 3 PV. Gagne 2 Énergie. Pioche 1 carte.',
     cost: 0,
     type: 'skill',
     rarity: 'rare',
@@ -125,8 +125,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   storm: {
     id: 'storm',
-    name: 'Ashen Storm',
-    description: 'Deal 6 damage to all enemies.',
+    name: 'Tempête de griffes',
+    description: 'Inflige 6 dégâts à tous les ennemis.',
     cost: 2,
     type: 'attack',
     rarity: 'rare',
@@ -136,8 +136,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   bulwark: {
     id: 'bulwark',
-    name: 'Bulwark',
-    description: 'Gain 14 Block and 1 Strength.',
+    name: 'Mur de fourrure',
+    description: 'Gagne 14 Armure et 1 Force.',
     cost: 2,
     type: 'power',
     rarity: 'rare',
@@ -147,8 +147,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   mend: {
     id: 'mend',
-    name: 'Mend',
-    description: 'Heal 6 HP. Draw 1 card.',
+    name: 'Soin apaisant',
+    description: 'Soigne 6 PV. Pioche 1 carte.',
     cost: 1,
     type: 'skill',
     rarity: 'uncommon',
@@ -158,8 +158,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   sunder: {
     id: 'sunder',
-    name: 'Sunder',
-    description: 'Deal 5 damage. Apply 2 Vulnerable.',
+    name: 'Griffe perforante',
+    description: 'Inflige 5 dégâts. Applique 2 Vulnérabilité.',
     cost: 1,
     type: 'attack',
     rarity: 'uncommon',
@@ -169,8 +169,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   haste: {
     id: 'haste',
-    name: 'Haste',
-    description: 'Draw 2 cards. Exhaust.',
+    name: 'Rapidité',
+    description: 'Pioche 2 cartes. Élimine.',
     cost: 0,
     type: 'skill',
     rarity: 'common',
@@ -181,8 +181,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   warCry: {
     id: 'warCry',
-    name: 'War Cry',
-    description: 'Gain 6 Block and 1 Strength.',
+    name: 'Cri de guerre',
+    description: 'Gagne 6 Armure et 1 Force.',
     cost: 1,
     type: 'power',
     rarity: 'common',
@@ -192,8 +192,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   hex: {
     id: 'hex',
-    name: 'Hex',
-    description: 'Unplayable. Clogs your hand.',
+    name: 'Malédiction',
+    description: 'Injouable. Encombre ta main.',
     cost: 1,
     type: 'curse',
     rarity: 'curse',
@@ -203,8 +203,8 @@ export const CARDS: Record<string, CardDef> = {
   },
   wound: {
     id: 'wound',
-    name: 'Wound',
-    description: 'Unplayable. Clogs your hand.',
+    name: 'Blessure',
+    description: 'Injouable. Encombre ta main.',
     cost: 1,
     type: 'curse',
     rarity: 'curse',
@@ -219,105 +219,105 @@ export const REWARD_CARD_IDS = ['firebolt', 'heavy', 'quick', 'volley', 'fortify
 export const ENEMIES: Record<string, EnemyDef> = {
   goblin: {
     id: 'goblin',
-    name: 'Crypt Goblin',
+    name: 'Rat des égouts',
     kind: 'goblin',
     maxHp: 18,
     pattern: [
-      { kind: 'attack', value: 6, text: 'Attack 6' },
-      { kind: 'attack', value: 4, times: 2, text: 'Attack 4 ×2' },
-      { kind: 'defend', value: 5, text: 'Gain 5 Block' }
+      { kind: 'attack', value: 6, text: 'Attaque 6' },
+      { kind: 'attack', value: 4, times: 2, text: 'Attaque 4 ×2' },
+      { kind: 'defend', value: 5, text: 'Gagne 5 Armure' }
     ]
   },
   skeleton: {
     id: 'skeleton',
-    name: 'Bone Sentinel',
+    name: 'Rat osseux',
     kind: 'skeleton',
     maxHp: 26,
     pattern: [
-      { kind: 'attack', value: 8, text: 'Attack 8' },
-      { kind: 'defend', value: 6, text: 'Gain 6 Block' },
-      { kind: 'attack', value: 11, text: 'Attack 11' }
+      { kind: 'attack', value: 8, text: 'Attaque 8' },
+      { kind: 'defend', value: 6, text: 'Gagne 6 Armure' },
+      { kind: 'attack', value: 11, text: 'Attaque 11' }
     ]
   },
   slime: {
     id: 'slime',
-    name: 'Gloom Slime',
+    name: 'Rat gluant',
     kind: 'slime',
     maxHp: 22,
     pattern: [
-      { kind: 'attack', value: 5, text: 'Attack 5' },
-      { kind: 'debuff', value: 1, status: 'weak', text: 'Apply 1 Weak' },
-      { kind: 'attack', value: 8, text: 'Attack 8' }
+      { kind: 'attack', value: 5, text: 'Attaque 5' },
+      { kind: 'debuff', value: 1, status: 'weak', text: 'Applique 1 Faiblesse' },
+      { kind: 'attack', value: 8, text: 'Attaque 8' }
     ]
   },
   wraith: {
     id: 'wraith',
-    name: 'Pale Wraith',
+    name: 'Rat fantôme',
     kind: 'wraith',
     maxHp: 30,
     pattern: [
-      { kind: 'attackDebuff', value: 7, status: 'weak', text: 'Attack 7 · Weak' },
-      { kind: 'defend', value: 8, text: 'Gain 8 Block' },
-      { kind: 'attack', value: 12, text: 'Attack 12' }
+      { kind: 'attackDebuff', value: 7, status: 'weak', text: 'Attaque 7 · Faiblesse' },
+      { kind: 'defend', value: 8, text: 'Gagne 8 Armure' },
+      { kind: 'attack', value: 12, text: 'Attaque 12' }
     ]
   },
   knight: {
     id: 'knight',
-    name: 'The Hollow Knight',
+    name: 'Chevalier rat',
     kind: 'knight',
     maxHp: 58,
     pattern: [
-      { kind: 'attack', value: 12, text: 'Attack 12' },
-      { kind: 'buff', value: 2, text: 'Gain 2 Strength' },
-      { kind: 'attack', value: 7, times: 2, text: 'Attack 7 ×2' }
+      { kind: 'attack', value: 12, text: 'Attaque 12' },
+      { kind: 'buff', value: 2, text: 'Gagne 2 Force' },
+      { kind: 'attack', value: 7, times: 2, text: 'Attaque 7 ×2' }
     ]
   },
   boss: {
     id: 'boss',
-    name: 'The Dungeon Heart',
+    name: 'Le Roi-Rat des égouts',
     kind: 'boss',
     maxHp: 130,
     pattern: [
-      { kind: 'attack', value: 9, times: 2, text: 'Attack 9 ×2' },
-      { kind: 'attackDebuff', value: 8, status: 'vulnerable', text: 'Attack 8 · Vulnerable' },
-      { kind: 'buff', value: 3, text: 'Gain 3 Strength' },
-      { kind: 'attack', value: 20, text: 'Attack 20' }
+      { kind: 'attack', value: 9, times: 2, text: 'Attaque 9 ×2' },
+      { kind: 'attackDebuff', value: 8, status: 'vulnerable', text: 'Attaque 8 · Vulnérabilité' },
+      { kind: 'buff', value: 3, text: 'Gagne 3 Force' },
+      { kind: 'attack', value: 20, text: 'Attaque 20' }
     ]
   }
 };
 
 export const RELICS: Record<RelicId, RelicDef> = {
-  ember: { id: 'ember', name: 'Ember Ring', description: 'Gain +1 Energy each turn.', icon: 'flame' },
-  aegis: { id: 'aegis', name: 'Aegis Shard', description: 'Start each combat with 8 Block.', icon: 'shield' },
-  chalice: { id: 'chalice', name: 'Blood Chalice', description: 'Heal 4 HP after each combat.', icon: 'chalice' },
-  fang: { id: 'fang', name: 'Serpent Fang', description: 'Attacks deal +2 damage.', icon: 'fang' },
-  hourglass: { id: 'hourglass', name: 'Hollow Hourglass', description: 'Draw 1 additional card each turn.', icon: 'hourglass' },
-  iron: { id: 'iron', name: 'Iron Heart', description: 'Gain +12 Max HP and heal 12 HP.', icon: 'heart' }
+  ember: { id: 'ember', name: 'Anneau de braise', description: 'Gagne +1 Énergie chaque tour.', icon: 'flame' },
+  aegis: { id: 'aegis', name: 'Éclat d’Aegis', description: 'Commence chaque combat avec 8 Armure.', icon: 'shield' },
+  chalice: { id: 'chalice', name: 'Calice de sang', description: 'Soigne 4 PV après chaque combat.', icon: 'chalice' },
+  fang: { id: 'fang', name: 'Croc de serpent', description: 'Les attaques infligent +2 dégâts.', icon: 'fang' },
+  hourglass: { id: 'hourglass', name: 'Sablier creux', description: 'Pioche 1 carte supplémentaire chaque tour.', icon: 'hourglass' },
+  iron: { id: 'iron', name: 'Cœur de fer', description: 'Gagne +12 PV maximum et soigne 12 PV.', icon: 'heart' }
 };
 
 export const MAP_FLOORS: MapNode[][] = [
   [
-    { id: 'crypt', floor: 0, type: 'combat', name: 'Crypt Entrance', subtitle: 'Two goblins guard the way.', enemies: ['goblin', 'goblin'] },
-    { id: 'collapsed', floor: 0, type: 'combat', name: 'Collapsed Hall', subtitle: 'A bone sentinel stirs.', enemies: ['skeleton'] }
+    { id: 'crypt', floor: 0, type: 'combat', name: 'Entrée des égouts', subtitle: 'Deux rats gardent le passage.', enemies: ['goblin', 'goblin'] },
+    { id: 'collapsed', floor: 0, type: 'combat', name: 'Galerie effondrée', subtitle: 'Un rat osseux se réveille.', enemies: ['skeleton'] }
   ],
   [
-    { id: 'gallery', floor: 1, type: 'combat', name: 'Flooded Gallery', subtitle: 'Something moves in the water.', enemies: ['slime', 'slime'] },
-    { id: 'sentinel', floor: 1, type: 'elite', name: 'The Bone Choir', subtitle: 'An elite encounter.', enemies: ['skeleton', 'wraith'] }
+    { id: 'gallery', floor: 1, type: 'combat', name: 'Galerie inondée', subtitle: 'Quelque chose bouge dans l’eau.', enemies: ['slime', 'slime'] },
+    { id: 'sentinel', floor: 1, type: 'elite', name: 'Chœur des os', subtitle: 'Une rencontre élite.', enemies: ['skeleton', 'wraith'] }
   ],
   [
-    { id: 'camp', floor: 2, type: 'camp', name: 'Ashen Camp', subtitle: 'Rest, forge or remove a card.', enemies: [] },
-    { id: 'vault', floor: 2, type: 'treasure', name: 'Relic Vault', subtitle: 'Claim an ancient relic.', enemies: [] }
+    { id: 'camp', floor: 2, type: 'camp', name: 'Camp des chats', subtitle: 'Repose-toi, forge ou purge une carte.', enemies: [] },
+    { id: 'vault', floor: 2, type: 'treasure', name: 'Coffre aux reliques', subtitle: 'Réclame une relique ancienne.', enemies: [] }
   ],
   [
-    { id: 'knight', floor: 3, type: 'elite', name: 'Hollow Chapel', subtitle: 'The Hollow Knight awaits.', enemies: ['knight'] },
-    { id: 'circle', floor: 3, type: 'combat', name: "Witch's Circle", subtitle: 'A wraith and its thralls.', enemies: ['wraith', 'goblin'] }
+    { id: 'knight', floor: 3, type: 'elite', name: 'Chapelle du chevalier', subtitle: 'Le Chevalier rat t’attend.', enemies: ['knight'] },
+    { id: 'circle', floor: 3, type: 'combat', name: 'Cercle des sorcières', subtitle: 'Un fantôme et ses sbires.', enemies: ['wraith', 'goblin'] }
   ],
   [
-    { id: 'rest', floor: 4, type: 'camp', name: 'Last Rest', subtitle: 'Prepare for the heart below.', enemies: [] },
-    { id: 'cache', floor: 4, type: 'treasure', name: 'Cursed Cache', subtitle: 'Power has a price.', enemies: [] }
+    { id: 'rest', floor: 4, type: 'camp', name: 'Dernier refuge', subtitle: 'Prépare-toi pour le cœur du donjon.', enemies: [] },
+    { id: 'cache', floor: 4, type: 'treasure', name: 'Cache maudite', subtitle: 'La puissance a un prix.', enemies: [] }
   ],
   [
-    { id: 'heart', floor: 5, type: 'boss', name: 'The Dungeon Heart', subtitle: 'End this descent.', enemies: ['boss'] }
+    { id: 'heart', floor: 5, type: 'boss', name: 'Cœur du donjon', subtitle: 'Mets fin à cette descente.', enemies: ['boss'] }
   ]
 ];
 
@@ -350,27 +350,27 @@ export function describeCard(def: CardDef, upgraded = false): string {
     const times = effect.times && effect.times > 1 ? ` ×${effect.times}` : '';
     switch (effect.kind) {
       case 'damage':
-        return `Deal ${value} damage${times}.`;
+        return `Inflige ${value} dégâts${times}.`;
       case 'damageAll':
-        return `Deal ${value} damage to all enemies.`;
+        return `Inflige ${value} dégâts à tous les ennemis.`;
       case 'block':
-        return `Gain ${value} Block.`;
+        return `Gagne ${value} Armure.`;
       case 'heal':
-        return `Heal ${value} HP.`;
+        return `Soigne ${value} PV.`;
       case 'energy':
-        return `Gain ${value} Energy.`;
+        return `Gagne ${value} Énergie.`;
       case 'draw':
-        return `Draw ${value} card${value === 1 ? '' : 's'}.`;
+        return `Pioche ${value} carte${value === 1 ? '' : 's'}.`;
       case 'strength':
-        return `Gain ${value} Strength.`;
+        return `Gagne ${value} Force.`;
       case 'loseHp':
-        return `Lose ${value} HP.`;
+        return `Perds ${value} PV.`;
       case 'weak':
-        return `Apply ${value} Weak.`;
+        return `Applique ${value} Faiblesse.`;
       case 'vulnerable':
-        return `Apply ${value} Vulnerable.`;
+        return `Applique ${value} Vulnérabilité.`;
       case 'addCurse':
-        return `Add ${value} curse to your discard pile.`;
+        return `Ajoute ${value} malédiction à ta défausse.`;
     }
   }).join(' ');
 }

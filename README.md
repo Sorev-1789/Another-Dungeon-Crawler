@@ -1,31 +1,30 @@
-# Another Dungeon Crawler
+# Dungeon Cats
 
-A playable tactical dungeon crawler with integrated deck building, procedural Canvas artwork, animated dark-fantasy interfaces and generated Web Audio sound.
+Prototype de dungeon crawler tactique avec des chats, des rats et un deck building intégré. Interface cartoon colorée pensée pour le mobile, rendu Canvas procédural et sons générés avec Web Audio.
 
-## Run locally
+## Lancer localement
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Ouvre l’URL locale affichée par Vite.
 
-## Verify
+## Vérifications
 
 ```bash
 npm test
 npm run build
 ```
 
-## Prototype features
+## Fonctionnalités du prototype
 
-- Six dungeon floors with combat, elite, camp, treasure and boss encounters
-- Turn-based card combat with Energy, Block, Strength, Weak and Vulnerable
-- Enemy intents, multi-hit attacks, statuses and distinct enemy patterns
-- A boss that enrages below half health
-- Nineteen card types with rewards, upgrades, removal, gold and six relics
-- Keyboard shortcuts for cards, ending turns and opening the deck
-- Procedural Canvas dungeon, characters, particles, floating damage and screen shake
-- Responsive interface, keyboard-focusable controls and reduced-motion support
-- Local run saves between dungeon floors
+- Six étages avec combats, élites, camp, trésors et boss
+- Combat de cartes au tour par tour avec Énergie, Armure, Force, Faiblesse et Vulnérabilité
+- Intentions ennemies, attaques multi-coups et patterns distincts
+- Boss qui s’enrage sous la moitié de ses PV
+- Dix-neuf types de cartes avec récompenses, améliorations, purge, or et six relics
+- Raccourcis clavier pour les cartes, la fin de tour et le deck
+- Interface responsive avec cartes lisibles et contrôles tactiles
+- Sauvegarde locale entre les étages

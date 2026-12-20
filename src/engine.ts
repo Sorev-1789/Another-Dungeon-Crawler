@@ -95,10 +95,10 @@ export function createCombat(run: RunState, node: MapNode, rng: () => number = M
 }
 
 export function getCardPlayError(combat: CombatState, card: CardInstance): string | null {
-  if (combat.phase !== 'player') return 'Wait for your turn.';
+  if (combat.phase !== 'player') return 'Attends ton tour.';
   const def = CARDS[card.defId];
-  if (def.type === 'curse') return 'Curses cannot be played.';
-  if (combat.energy < def.cost) return 'Not enough Energy.';
+  if (def.type === 'curse') return 'Les malédictions sont injouables.';
+  if (combat.energy < def.cost) return 'Pas assez d’Énergie.';
   return null;
 }
 
@@ -145,13 +145,13 @@ function damagePlayer(combat: CombatState, hero: HeroState, enemy: EnemyState, b
 
 export function playCard(combat: CombatState, hero: HeroState, cardUid: string, targetUid?: string, rng: () => number = Math.random): PlayResult {
   const handIndex = combat.hand.findIndex((card) => card.uid === cardUid);
-  if (handIndex < 0) return { ok: false, error: 'Card is not in your hand.', events: [] };
+  if (handIndex < 0) return { ok: false, error: 'Carte absente de ta main.', events: [] };
   const error = getCardPlayError(combat, combat.hand[handIndex]);
   if (error) return { ok: false, error, events: [] };
   const card = combat.hand[handIndex];
   const def = CARDS[card.defId];
   const target = combat.enemies.find((enemy) => enemy.uid === (targetUid ?? combat.selectedEnemyUid) && enemy.hp > 0) ?? livingEnemies(combat)[0];
-  if (def.target === 'enemy' && !target) return { ok: false, error: 'No living target.', events: [] };
+  if (def.target === 'enemy' && !target) return { ok: false, error: 'Aucune cible vivante.', events: [] };
   combat.hand.splice(handIndex, 1);
   combat.energy -= def.cost;
   const events: CombatEvent[] = [{ type: 'card', cardType: def.type }];

@@ -29,6 +29,13 @@ const paths: Record<string, string> = {
   close: '<path d="m5 5 14 14M19 5 5 19"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  claw: '<path d="M5 3c2 5 2 10 0 15M12 3c2 5 2 10 0 15M19 3c2 5 2 10 0 15"/><path d="M3 20c5-2 13-2 18 0"/>',
+  hairball: '<circle cx="12" cy="12" r="8"/><path d="M7 9c3-2 7-2 10 0M6 14c4 3 8 3 12 0M10 5c-2 4-2 10 0 14M15 5c2 4 2 10 0 14"/>',
+  paw: '<ellipse cx="12" cy="15" rx="5" ry="4"/><circle cx="5" cy="9" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="20" cy="9" r="2"/>',
+  cat: '<path d="M4 10 3 3l6 4a9 9 0 0 1 6 0l6-4-1 7v6a7 7 0 0 1-14 0Z"/><path d="M8 12h.01M16 12h.01M10 16c1 1 3 1 4 0M3 14l4 1M21 14l-4 1"/>',
+  rat: '<path d="M5 12a7 7 0 0 1 14 0v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5Z"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M9 14h.01M15 14h.01M10 18h4M19 17c3 0 3 4 0 4"/>',
+  crown: '<path d="m3 7 4 4 5-7 5 7 4-4-2 12H5Z"/><path d="M5 19h14"/>',
+  fish: '<path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="m17 12 4-4v8Z"/><circle cx="8" cy="11" r="1"/>',
   spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>'
 };
 
