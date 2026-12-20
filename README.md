@@ -1,3 +1,29 @@
 # Another Dungeon Crawler
 
-Prototype de dungeon crawler tactique avec deck building, rendu Canvas et interface dark fantasy.
+A playable tactical dungeon crawler with integrated deck building, procedural Canvas artwork, animated dark-fantasy interfaces and generated Web Audio sound.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+## Verify
+
+```bash
+npm test
+npm run build
+```
+
+## Prototype features
+
+- Six dungeon floors with combat, elite, camp, treasure and boss encounters
+- Turn-based card combat with Energy, Block, Strength, Weak and Vulnerable
+- Enemy intents, multi-hit attacks, statuses and distinct enemy patterns
+- Card rewards, upgrades, removal, gold and six relics
+- Procedural Canvas dungeon, characters, particles, floating damage and screen shake
+- Responsive interface, keyboard-focusable controls and reduced-motion support
+- Local run saves between dungeon floors
